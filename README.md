@@ -1,2 +1,49 @@
-# Blood-Donor-Hub
-Find blood donors by blood group, register as a donor, and post urgent blood requests. Built for students and the Blood Donation Society.
+# Blood Donor Hub
+
+Find blood donors by blood group, register as a donor, and post urgent blood
+requests. Built for students and the Blood Donation Society.
+
+Live site: https://husnainnnn.github.io/Blood-Donor-Hub/
+
+## Features
+
+- **Home** — animated stats (registered donors, available now, blood groups
+  covered), blood-group overview, registered donor cards with live eligibility.
+- **Donor registration** — name, blood group, city/campus, phone and last
+  donation date. The 3-month rule is applied automatically: the hub works out
+  your next eligible date when you register.
+- **Demo mode** — all data lives in the browser (localStorage). Six fictional
+  demo donors are included so the hub never looks empty.
+
+Coming next (one feature a day, 6–15 Dec 2026): donor search + filters, blood
+request board, donor profiles + eligibility, matching + SOS alerts, donation
+history + badges + certificates, camps + WhatsApp connect, compatibility chart
++ hospital directory + leaderboard, eligible-again reminders, final polish.
+
+## Run it locally
+
+```bash
+npm install
+npm run dev
+```
+
+Open http://localhost:3000.
+
+## Build
+
+```bash
+npm run build
+```
+
+Static export (`output: "export"`), deployed to GitHub Pages on every push to
+`main` via `.github/workflows/deploy.yml`.
+
+## Demo login
+
+None needed — the app runs in demo mode in the browser, no account required.
+
+## Tech
+
+Next.js 16 + TypeScript + Tailwind CSS 4. Clean red-and-white theme, solid
+colours only, tasteful animations. No API keys or secrets in this repo; demo
+seed data only (fictional donors, never real phone numbers).
