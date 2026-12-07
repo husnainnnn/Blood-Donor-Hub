@@ -3,14 +3,8 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useDonors } from "@/lib/store";
-import {
-  BLOOD_GROUPS,
-  daysUntilEligible,
-  formatDate,
-  isEligible,
-  nextEligibleDate,
-  type Donor,
-} from "@/lib/donors";
+import { BLOOD_GROUPS, isEligible } from "@/lib/donors";
+import DonorCard from "@/components/DonorCard";
 
 function useCountUp(target: number, durationMs = 900): number {
   const [value, setValue] = useState(0);
@@ -26,56 +20,6 @@ function useCountUp(target: number, durationMs = 900): number {
     return () => cancelAnimationFrame(raf);
   }, [target, durationMs]);
   return value;
-}
-
-function EligibilityBadge({ donor }: { donor: Donor }) {
-  if (isEligible(donor.lastDonation)) {
-    return (
-      <span className="inline-flex items-center gap-1.5 rounded-full bg-blood-50 px-2.5 py-1 text-xs font-semibold text-blood-700">
-        <span className="h-1.5 w-1.5 rounded-full bg-blood-600 animate-pulse-dot" />
-        Available now
-      </span>
-    );
-  }
-  const days = daysUntilEligible(donor.lastDonation);
-  const next = nextEligibleDate(donor.lastDonation);
-  return (
-    <span
-      className="inline-flex items-center rounded-full bg-stone-100 px-2.5 py-1 text-xs font-semibold text-stone-600"
-      title={next ? `Eligible again on ${formatDate(next)}` : undefined}
-    >
-      Eligible in {days} {days === 1 ? "day" : "days"}
-    </span>
-  );
-}
-
-function DonorCard({ donor, index }: { donor: Donor; index: number }) {
-  return (
-    <li
-      className="animate-fade-up rounded-2xl border border-stone-200 bg-white p-4 shadow-sm"
-      style={{ animationDelay: `${Math.min(index, 5) * 60}ms` }}
-    >
-      <div className="flex items-start justify-between gap-3">
-        <div>
-          <p className="font-semibold text-stone-900">{donor.name}</p>
-          <p className="text-sm text-stone-500">
-            {donor.city} · {donor.campus}
-          </p>
-        </div>
-        <span className="rounded-lg bg-blood-600 px-2.5 py-1 text-sm font-bold text-white">
-          {donor.bloodGroup}
-        </span>
-      </div>
-      <div className="mt-3 flex items-center justify-between gap-2">
-        <EligibilityBadge donor={donor} />
-        <span className="text-xs text-stone-400">
-          {donor.lastDonation
-            ? `Last donation ${formatDate(donor.lastDonation)}`
-            : "First-time donor"}
-        </span>
-      </div>
-    </li>
-  );
 }
 
 export default function HomePage() {
@@ -142,19 +86,21 @@ export default function HomePage() {
       <section className="animate-fade-up stagger-2">
         <h2 className="text-lg font-bold text-stone-900">Find by blood group</h2>
         <p className="mt-1 text-sm text-stone-500">
-          Search and filters arrive tomorrow — today, pick a group to see who is listed.
+          Tap a group to search donors — filter further by city, campus and
+          availability.
         </p>
         <div className="mt-4 flex flex-wrap gap-2">
           {BLOOD_GROUPS.map((group) => {
             const count = donors.filter((d) => d.bloodGroup === group).length;
             return (
-              <span
+              <Link
                 key={group}
-                className="rounded-full border border-blood-200 bg-blood-50 px-4 py-2 text-sm font-bold text-blood-700"
+                href={`/search?group=${encodeURIComponent(group)}`}
+                className="rounded-full border border-blood-200 bg-blood-50 px-4 py-2 text-sm font-bold text-blood-700 hover:bg-blood-100"
               >
                 {group}
                 <span className="ml-1.5 font-medium text-blood-400">· {count}</span>
-              </span>
+              </Link>
             );
           })}
         </div>
