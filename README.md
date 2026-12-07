@@ -12,10 +12,13 @@ Live site: https://husnainnnn.github.io/Blood-Donor-Hub/
 - **Donor registration** — name, blood group, city/campus, phone and last
   donation date. The 3-month rule is applied automatically: the hub works out
   your next eligible date when you register.
+- **Donor search + filters** — search donors by blood group, name, city and
+  campus, with an "available now" toggle (3-month rule applied). Home-page
+  blood-group chips link straight into a pre-filtered search.
 - **Demo mode** — all data lives in the browser (localStorage). Six fictional
   demo donors are included so the hub never looks empty.
 
-Coming next (one feature a day, 6–15 Dec 2026): donor search + filters, blood
+Coming next (one feature a day, 8–15 Dec 2026): blood
 request board, donor profiles + eligibility, matching + SOS alerts, donation
 history + badges + certificates, camps + WhatsApp connect, compatibility chart
 + hospital directory + leaderboard, eligible-again reminders, final polish.
