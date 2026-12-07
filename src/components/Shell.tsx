@@ -8,6 +8,7 @@ import { normalizePathname } from "@/lib/paths";
 
 const NAV_LINKS = [
   { href: "/", label: "Home" },
+  { href: "/search", label: "Find donors" },
   { href: "/register", label: "Register as donor" },
 ];
 
