@@ -15,13 +15,18 @@ Live site: https://husnainnnn.github.io/Blood-Donor-Hub/
 - **Donor search + filters** — search donors by blood group, name, city and
   campus, with an "available now" toggle (3-month rule applied). Home-page
   blood-group chips link straight into a pre-filtered search.
+- **Blood request board** — post a blood request (patient, hospital, blood
+  group, units needed, urgency: critical / urgent / normal) and browse
+  requests by status (open / fulfilled / cancelled). Your own requests can be
+  marked fulfilled or cancelled; the home page flags open and critical
+  requests.
 - **Demo mode** — all data lives in the browser (localStorage). Six fictional
   demo donors are included so the hub never looks empty.
 
-Coming next (one feature a day, 8–15 Dec 2026): blood
-request board, donor profiles + eligibility, matching + SOS alerts, donation
-history + badges + certificates, camps + WhatsApp connect, compatibility chart
-+ hospital directory + leaderboard, eligible-again reminders, final polish.
+Coming next (one feature a day, 9–15 Dec 2026): donor profiles +
+eligibility, matching + SOS alerts, donation history + badges + certificates,
+camps + WhatsApp connect, compatibility chart + hospital directory +
+leaderboard, eligible-again reminders, final polish.
 
 ## Run it locally
 
