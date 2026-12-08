@@ -14,8 +14,14 @@ import {
   type ReactNode,
 } from "react";
 import { SEED_DONORS, type Donor } from "./donors";
+import {
+  SEED_REQUESTS,
+  type BloodRequest,
+  type RequestStatus,
+} from "./requests";
 
 const STORAGE_KEY = "blood-donor-hub:donors:v1";
+const REQUESTS_STORAGE_KEY = "blood-donor-hub:requests:v1";
 
 interface DonorStore {
   donors: Donor[];
@@ -89,5 +95,90 @@ export function DonorProvider({ children }: { children: ReactNode }) {
 export function useDonors(): DonorStore {
   const ctx = useContext(DonorContext);
   if (!ctx) throw new Error("useDonors must be used inside DonorProvider");
+  return ctx;
+}
+
+// ---- Blood requests (same localStorage demo mode) ----
+
+interface RequestStore {
+  requests: BloodRequest[];
+  ready: boolean;
+  postRequest: (
+    input: Omit<BloodRequest, "id" | "postedAt" | "status">,
+  ) => BloodRequest;
+  setRequestStatus: (id: string, status: RequestStatus) => void;
+}
+
+const RequestContext = createContext<RequestStore | null>(null);
+
+function loadLocalRequests(): BloodRequest[] {
+  try {
+    const raw = localStorage.getItem(REQUESTS_STORAGE_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw) as BloodRequest[];
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+}
+
+export function RequestProvider({ children }: { children: ReactNode }) {
+  const [local, setLocal] = useState<BloodRequest[]>([]);
+  const [ready, setReady] = useState(false);
+
+  useEffect(() => {
+    setLocal(loadLocalRequests());
+    setReady(true);
+  }, []);
+
+  const requests = useMemo(() => [...local, ...SEED_REQUESTS], [local]);
+
+  const postRequest = useCallback(
+    (input: Omit<BloodRequest, "id" | "postedAt" | "status">) => {
+      const request: BloodRequest = {
+        ...input,
+        id: `local-req-${Date.now()}`,
+        postedAt: new Date().toISOString().slice(0, 10),
+        status: "open",
+      };
+      setLocal((prev) => {
+        const next = [request, ...prev];
+        try {
+          localStorage.setItem(REQUESTS_STORAGE_KEY, JSON.stringify(next));
+        } catch {
+          // Storage full or unavailable — the request still shows this session.
+        }
+        return next;
+      });
+      return request;
+    },
+    [],
+  );
+
+  const setRequestStatus = useCallback((id: string, status: RequestStatus) => {
+    setLocal((prev) => {
+      const next = prev.map((r) => (r.id === id ? { ...r, status } : r));
+      try {
+        localStorage.setItem(REQUESTS_STORAGE_KEY, JSON.stringify(next));
+      } catch {
+        // ignore
+      }
+      return next;
+    });
+  }, []);
+
+  const value = useMemo(
+    () => ({ requests, ready, postRequest, setRequestStatus }),
+    [requests, ready, postRequest, setRequestStatus],
+  );
+
+  return (
+    <RequestContext.Provider value={value}>{children}</RequestContext.Provider>
+  );
+}
+
+export function useRequests(): RequestStore {
+  const ctx = useContext(RequestContext);
+  if (!ctx) throw new Error("useRequests must be used inside RequestProvider");
   return ctx;
 }
