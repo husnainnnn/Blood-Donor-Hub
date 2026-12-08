@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { useDonors } from "@/lib/store";
+import { useDonors, useRequests } from "@/lib/store";
 import { BLOOD_GROUPS, isEligible } from "@/lib/donors";
 import DonorCard from "@/components/DonorCard";
 
@@ -24,6 +24,9 @@ function useCountUp(target: number, durationMs = 900): number {
 
 export default function HomePage() {
   const { donors, ready } = useDonors();
+  const { requests } = useRequests();
+  const openRequests = requests.filter((r) => r.status === "open");
+  const criticalRequests = openRequests.filter((r) => r.urgency === "critical");
   const available = donors.filter((d) => isEligible(d.lastDonation)).length;
   const groupsCovered = new Set(donors.map((d) => d.bloodGroup)).size;
   const citiesCovered = new Set(donors.map((d) => d.city)).size;
@@ -81,6 +84,30 @@ export default function HomePage() {
           </div>
         ))}
       </section>
+
+      {/* Open blood requests */}
+      {openRequests.length > 0 && (
+        <section className="animate-fade-up stagger-2 flex flex-wrap items-center justify-between gap-4 rounded-3xl border border-blood-200 bg-blood-50 px-6 py-5">
+          <div>
+            <p className="flex items-center gap-2 text-sm font-bold text-blood-700">
+              <span className="h-2 w-2 rounded-full bg-blood-600 animate-pulse-dot" />
+              {openRequests.length} {openRequests.length === 1 ? "blood request" : "blood requests"} open
+              {criticalRequests.length > 0 &&
+                ` — ${criticalRequests.length} critical`}
+            </p>
+            <p className="mt-1 text-sm text-stone-600">
+              Patients in Faisalabad and nearby cities are waiting for a donor
+              right now.
+            </p>
+          </div>
+          <Link
+            href="/requests"
+            className="rounded-full bg-blood-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-blood-700"
+          >
+            View requests
+          </Link>
+        </section>
+      )}
 
       {/* Blood groups */}
       <section className="animate-fade-up stagger-2">
