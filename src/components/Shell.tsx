@@ -3,12 +3,13 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
-import { DonorProvider } from "@/lib/store";
+import { DonorProvider, RequestProvider } from "@/lib/store";
 import { normalizePathname } from "@/lib/paths";
 
 const NAV_LINKS = [
   { href: "/", label: "Home" },
   { href: "/search", label: "Find donors" },
+  { href: "/requests", label: "Blood requests" },
   { href: "/register", label: "Register as donor" },
 ];
 
@@ -53,14 +54,16 @@ function Nav() {
 export default function Shell({ children }: { children: ReactNode }) {
   return (
     <DonorProvider>
-      <Nav />
-      <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-6">{children}</main>
-      <footer className="border-t border-stone-200 py-4">
-        <p className="mx-auto max-w-6xl px-4 text-xs text-stone-400">
-          Blood Donor Hub — built for students and the Blood Donation Society.
-          Demo data only; your donors stay in your browser.
-        </p>
-      </footer>
+      <RequestProvider>
+        <Nav />
+        <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-6">{children}</main>
+        <footer className="border-t border-stone-200 py-4">
+          <p className="mx-auto max-w-6xl px-4 text-xs text-stone-400">
+            Blood Donor Hub — built for students and the Blood Donation Society.
+            Demo data only; your donors stay in your browser.
+          </p>
+        </footer>
+      </RequestProvider>
     </DonorProvider>
   );
 }
