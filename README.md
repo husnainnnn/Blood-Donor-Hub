@@ -20,13 +20,19 @@ Live site: https://husnainnnn.github.io/Blood-Donor-Hub/
   requests by status (open / fulfilled / cancelled). Your own requests can be
   marked fulfilled or cancelled; the home page flags open and critical
   requests.
-- **Demo mode** — all data lives in the browser (localStorage). Six fictional
+- **Donor profiles + eligibility** — every donor has a profile page with
+  their details, 3-month rule status and next eligible date, auto-calculated
+  from the last donation date, with a waiting-period progress bar. Donors you
+  register on this device can log a new donation from their profile, which
+  updates their next eligible date. A recently-donated demo donor shows the
+  "not yet eligible" state.
+- **Demo mode** — all data lives in the browser (localStorage). Seven fictional
   demo donors are included so the hub never looks empty.
 
-Coming next (one feature a day, 9–15 Dec 2026): donor profiles +
-eligibility, matching + SOS alerts, donation history + badges + certificates,
-camps + WhatsApp connect, compatibility chart + hospital directory +
-leaderboard, eligible-again reminders, final polish.
+Coming next (one feature a day, 10–15 Dec 2026): matching + SOS alerts,
+donation history + badges + certificates, camps + WhatsApp connect,
+compatibility chart + hospital directory + leaderboard, eligible-again
+reminders, final polish.
 
 ## Run it locally
 
