@@ -1,5 +1,6 @@
 // Shared donor card (used on home and search pages).
 
+import Link from "next/link";
 import {
   daysUntilEligible,
   formatDate,
@@ -37,7 +38,12 @@ export default function DonorCard({ donor, index }: { donor: Donor; index: numbe
     >
       <div className="flex items-start justify-between gap-3">
         <div>
-          <p className="font-semibold text-stone-900">{donor.name}</p>
+          <Link
+            href={`/donor?id=${encodeURIComponent(donor.id)}`}
+            className="font-semibold text-stone-900 hover:text-blood-700 hover:underline"
+          >
+            {donor.name}
+          </Link>
           <p className="text-sm text-stone-500">
             {donor.city} · {donor.campus}
           </p>
@@ -53,6 +59,14 @@ export default function DonorCard({ donor, index }: { donor: Donor; index: numbe
             ? `Last donation ${formatDate(donor.lastDonation)}`
             : "First-time donor"}
         </span>
+      </div>
+      <div className="mt-3 border-t border-stone-100 pt-3">
+        <Link
+          href={`/donor?id=${encodeURIComponent(donor.id)}`}
+          className="text-sm font-semibold text-blood-700 hover:text-blood-800"
+        >
+          View profile →
+        </Link>
       </div>
     </li>
   );
