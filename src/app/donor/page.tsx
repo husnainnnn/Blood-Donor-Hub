@@ -1,0 +1,309 @@
+// Donor profile + eligibility: the donor's details, 3-month rule status
+// and next eligible date, auto-calculated from the last donation date.
+// Deep-linkable: /donor?id=seed-1 (query param, so it works in the static
+// export for seed donors and donors registered on this device).
+
+"use client";
+
+import { Suspense, useState } from "react";
+import { useSearchParams } from "next/navigation";
+import Link from "next/link";
+import { useDonors } from "@/lib/store";
+import {
+  MIN_DONATION_GAP_DAYS,
+  daysSinceDonation,
+  daysUntilEligible,
+  formatDate,
+  isEligible,
+  nextEligibleDate,
+} from "@/lib/donors";
+import { EligibilityBadge } from "@/components/DonorCard";
+
+const inputClass =
+  "w-full rounded-xl border border-stone-300 bg-white px-3.5 py-2.5 text-sm text-stone-900 outline-none focus:border-blood-600 focus:ring-2 focus:ring-blood-100";
+
+function DonorProfileInner() {
+  const searchParams = useSearchParams();
+  const id = searchParams.get("id");
+  const { donors, ready, recordDonation } = useDonors();
+  const donor = donors.find((d) => d.id === id) ?? null;
+
+  const today = new Date().toISOString().slice(0, 10);
+  const [donationDate, setDonationDate] = useState(today);
+  const [recorded, setRecorded] = useState(false);
+  const [error, setError] = useState("");
+
+  if (!ready) {
+    return <p className="text-sm text-stone-500">Loading profile…</p>;
+  }
+
+  if (!donor) {
+    return (
+      <div className="mx-auto max-w-xl animate-fade-up rounded-3xl border border-dashed border-stone-300 p-8 text-center">
+        <p className="font-semibold text-stone-800">Donor not found</p>
+        <p className="mt-1 text-sm text-stone-500">
+          This profile may have been removed, or the link is from another
+          browser (your own registrations live only on the device where you
+          made them).
+        </p>
+        <div className="mt-5 flex flex-wrap justify-center gap-3">
+          <Link
+            href="/search"
+            className="rounded-full bg-blood-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-blood-700"
+          >
+            Find donors
+          </Link>
+          <Link
+            href="/"
+            className="rounded-full border border-stone-300 bg-white px-5 py-2.5 text-sm font-semibold text-stone-700 hover:bg-stone-50"
+          >
+            Back home
+          </Link>
+        </div>
+      </div>
+    );
+  }
+
+  const eligible = isEligible(donor.lastDonation);
+  const nextDate = nextEligibleDate(donor.lastDonation);
+  const daysLeft = daysUntilEligible(donor.lastDonation);
+  const daysSince = daysSinceDonation(donor.lastDonation);
+  const waitProgress =
+    daysSince === null
+      ? 100
+      : Math.min(100, Math.round((daysSince / MIN_DONATION_GAP_DAYS) * 100));
+  // Only donors registered on this device can log a donation here;
+  // the demo seed donors are read-only.
+  const ownDonor = !donor.seed;
+
+  function handleRecord() {
+    setError("");
+    if (!donationDate) {
+      setError("Please pick the date you donated.");
+      return;
+    }
+    if (donationDate > today) {
+      setError("The donation date cannot be in the future.");
+      return;
+    }
+    recordDonation(donor!.id, donationDate);
+    setRecorded(true);
+  }
+
+  return (
+    <div className="mx-auto max-w-2xl animate-fade-up space-y-6">
+      <Link
+        href="/search"
+        className="text-sm font-semibold text-blood-700 hover:text-blood-800"
+      >
+        ← Back to donors
+      </Link>
+
+      {/* Profile header */}
+      <section className="rounded-3xl border border-stone-200 bg-white p-6 shadow-sm sm:p-8">
+        <div className="flex flex-wrap items-start justify-between gap-4">
+          <div>
+            <h1 className="text-2xl font-bold text-stone-900">{donor.name}</h1>
+            <p className="mt-1 text-sm text-stone-500">
+              {donor.city} · {donor.campus}
+            </p>
+            <p className="mt-1 text-sm text-stone-500">
+              Contact: <span className="font-medium text-stone-700">{donor.phone}</span>
+              {donor.seed && (
+                <span className="ml-2 text-xs text-stone-400">(demo number)</span>
+              )}
+            </p>
+          </div>
+          <span className="rounded-2xl bg-blood-600 px-4 py-2 text-xl font-bold text-white">
+            {donor.bloodGroup}
+          </span>
+        </div>
+        <div className="mt-4 flex flex-wrap items-center gap-3">
+          <EligibilityBadge donor={donor} />
+          <span className="text-xs text-stone-400">
+            Registered {formatDate(donor.registeredAt)}
+          </span>
+        </div>
+      </section>
+
+      {/* Eligibility */}
+      <section className="rounded-3xl border border-stone-200 bg-white p-6 shadow-sm sm:p-8">
+        <h2 className="text-lg font-bold text-stone-900">Eligibility</h2>
+        <p className="mt-1 text-sm text-stone-500">
+          Whole-blood donors must wait at least {MIN_DONATION_GAP_DAYS} days
+          (3 months) between donations.
+        </p>
+
+        <dl className="mt-5 grid gap-3 sm:grid-cols-3">
+          <div className="rounded-2xl bg-stone-50 p-4">
+            <dt className="text-xs font-semibold uppercase tracking-wide text-stone-500">
+              Last donation
+            </dt>
+            <dd className="mt-1 font-semibold text-stone-900">
+              {donor.lastDonation ? formatDate(donor.lastDonation) : "Never donated"}
+            </dd>
+          </div>
+          <div className="rounded-2xl bg-stone-50 p-4">
+            <dt className="text-xs font-semibold uppercase tracking-wide text-stone-500">
+              Status
+            </dt>
+            <dd className="mt-1 font-semibold text-stone-900">
+              {donor.lastDonation === null
+                ? "First-time donor"
+                : eligible
+                  ? "Eligible now"
+                  : `Eligible in ${daysLeft} ${daysLeft === 1 ? "day" : "days"}`}
+            </dd>
+          </div>
+          <div className="rounded-2xl bg-stone-50 p-4">
+            <dt className="text-xs font-semibold uppercase tracking-wide text-stone-500">
+              Next eligible date
+            </dt>
+            <dd className="mt-1 font-semibold text-stone-900">
+              {nextDate ? formatDate(nextDate) : "Any time"}
+            </dd>
+          </div>
+        </dl>
+
+        {/* 3-month wait progress */}
+        <div className="mt-6">
+          <div className="flex items-center justify-between text-xs font-medium text-stone-500">
+            <span>
+              {donor.lastDonation === null
+                ? "No waiting period — ready to donate"
+                : eligible
+                  ? `Waiting period complete (${daysSince} of ${MIN_DONATION_GAP_DAYS} days)`
+                  : `${daysSince} of ${MIN_DONATION_GAP_DAYS} days waited`}
+            </span>
+            <span>{waitProgress}%</span>
+          </div>
+          <div
+            className="mt-2 h-2.5 overflow-hidden rounded-full bg-stone-100"
+            role="progressbar"
+            aria-valuenow={waitProgress}
+            aria-valuemin={0}
+            aria-valuemax={100}
+            aria-label="Waiting period progress"
+          >
+            <div
+              className={`h-full rounded-full transition-all duration-700 ${
+                eligible ? "bg-blood-600" : "bg-blood-400"
+              }`}
+              style={{ width: `${waitProgress}%` }}
+            />
+          </div>
+          {!eligible && nextDate && (
+            <p className="mt-2 text-sm text-stone-600">
+              {donor.name.split(" ")[0]} can donate again on{" "}
+              <strong className="text-blood-700">{formatDate(nextDate)}</strong> —{" "}
+              {daysLeft} {daysLeft === 1 ? "day" : "days"} to go.
+            </p>
+          )}
+          {eligible && donor.lastDonation && (
+            <p className="mt-2 text-sm text-stone-600">
+              Last donated {formatDate(donor.lastDonation)} — the 3-month wait
+              is over, so {donor.name.split(" ")[0]} can donate again today.
+            </p>
+          )}
+        </div>
+      </section>
+
+      {/* Record a donation (own donors only) */}
+      {ownDonor && (
+        <section className="rounded-3xl border border-blood-200 bg-blood-50 p-6 shadow-sm sm:p-8">
+          <h2 className="text-lg font-bold text-stone-900">Record a donation</h2>
+          <p className="mt-1 text-sm text-stone-600">
+            Donated since registering? Log the date and the hub will work out
+            the next eligible date for you.
+          </p>
+          {recorded ? (
+            <p className="mt-4 animate-fade-in rounded-xl bg-white px-4 py-3 text-sm font-medium text-blood-700 shadow-sm">
+              Donation recorded — your next eligible date is now{" "}
+              {nextEligibleDate(donationDate)
+                ? formatDate(nextEligibleDate(donationDate)!)
+                : "—"}
+              .
+            </p>
+          ) : (
+            <div className="mt-4 flex flex-wrap items-end gap-3">
+              <div className="min-w-44 flex-1">
+                <label
+                  htmlFor="donation-date"
+                  className="mb-1.5 block text-sm font-semibold text-stone-700"
+                >
+                  Donation date
+                </label>
+                <input
+                  id="donation-date"
+                  type="date"
+                  value={donationDate}
+                  max={today}
+                  onChange={(e) => setDonationDate(e.target.value)}
+                  className={inputClass}
+                />
+              </div>
+              <button
+                type="button"
+                onClick={handleRecord}
+                className="rounded-full bg-blood-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-blood-700"
+              >
+                Save donation
+              </button>
+            </div>
+          )}
+          {error && (
+            <p className="mt-3 animate-fade-in rounded-xl bg-white px-3.5 py-2.5 text-sm font-medium text-blood-700 shadow-sm">
+              {error}
+            </p>
+          )}
+        </section>
+      )}
+
+      {/* How the 3-month rule works */}
+      <section className="rounded-3xl border border-stone-200 bg-stone-50 p-6 sm:p-8">
+        <h2 className="text-lg font-bold text-stone-900">How the 3-month rule works</h2>
+        <ul className="mt-3 space-y-2 text-sm text-stone-600">
+          <li>
+            <strong className="text-stone-800">1. Donate.</strong> After a
+            whole-blood donation, your body needs time to replace the red blood
+            cells.
+          </li>
+          <li>
+            <strong className="text-stone-800">2. Wait 90 days.</strong> The
+            hub counts {MIN_DONATION_GAP_DAYS} days from your last donation
+            date — that is your next eligible date.
+          </li>
+          <li>
+            <strong className="text-stone-800">3. Donate again.</strong> Once
+            the date passes, you show as “Available now” in search, so patients
+            can find you.
+          </li>
+        </ul>
+      </section>
+
+      {/* Related links */}
+      <section className="flex flex-wrap gap-3">
+        <Link
+          href={`/search?group=${encodeURIComponent(donor.bloodGroup)}`}
+          className="rounded-full bg-blood-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-blood-700"
+        >
+          More {donor.bloodGroup} donors
+        </Link>
+        <Link
+          href="/requests"
+          className="rounded-full border border-stone-300 bg-white px-5 py-2.5 text-sm font-semibold text-stone-700 hover:bg-stone-50"
+        >
+          View blood requests
+        </Link>
+      </section>
+    </div>
+  );
+}
+
+export default function DonorProfilePage() {
+  return (
+    <Suspense fallback={<p className="text-sm text-stone-500">Loading profile…</p>}>
+      <DonorProfileInner />
+    </Suspense>
+  );
+}
