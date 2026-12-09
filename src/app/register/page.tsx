@@ -27,6 +27,7 @@ export default function RegisterPage() {
   const [neverDonated, setNeverDonated] = useState(false);
   const [error, setError] = useState("");
   const [saved, setSaved] = useState<null | {
+    id: string;
     name: string;
     bloodGroup: BloodGroup;
     eligible: boolean;
@@ -57,7 +58,7 @@ export default function RegisterPage() {
       return;
     }
     const donation = neverDonated ? null : lastDonation;
-    registerDonor({
+    const donor = registerDonor({
       name: trimmedName,
       bloodGroup,
       city,
@@ -66,6 +67,7 @@ export default function RegisterPage() {
       lastDonation: donation,
     });
     setSaved({
+      id: donor.id,
       name: trimmedName,
       bloodGroup,
       eligible: isEligible(donation),
@@ -105,8 +107,14 @@ export default function RegisterPage() {
         </p>
         <div className="mt-6 flex flex-wrap justify-center gap-3">
           <Link
-            href="/"
+            href={`/donor?id=${encodeURIComponent(saved.id)}`}
             className="rounded-full bg-blood-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-blood-700"
+          >
+            View your profile
+          </Link>
+          <Link
+            href="/"
+            className="rounded-full border border-stone-300 bg-white px-5 py-2.5 text-sm font-semibold text-stone-700 hover:bg-stone-50"
           >
             View donors
           </Link>
