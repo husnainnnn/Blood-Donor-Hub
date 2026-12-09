@@ -64,6 +64,17 @@ export function daysUntilEligible(lastDonation: string | null, on: Date = new Da
   return Math.max(0, Math.ceil((next.getTime() - today.getTime()) / 86400000));
 }
 
+/** Whole days since the last donation, or null if never donated. */
+export function daysSinceDonation(
+  lastDonation: string | null,
+  on: Date = new Date(),
+): number | null {
+  if (!lastDonation) return null;
+  const donated = new Date(lastDonation + "T00:00:00");
+  const today = new Date(on.getFullYear(), on.getMonth(), on.getDate());
+  return Math.max(0, Math.floor((today.getTime() - donated.getTime()) / 86400000));
+}
+
 export const CITIES = [
   "Faisalabad",
   "Chiniot",
@@ -151,6 +162,19 @@ export const SEED_DONORS: Donor[] = [
     phone: "0300-0000006",
     lastDonation: "2025-07-20",
     registeredAt: "2025-09-06",
+    seed: true,
+  },
+  {
+    // Recently donated on purpose: shows the "not yet eligible" state
+    // (3-month rule) on the profile page and in the search filters.
+    id: "seed-7",
+    name: "Hassan Nawaz",
+    bloodGroup: "AB-",
+    city: "Faisalabad",
+    campus: "FAST-NUCES CFD",
+    phone: "0300-0000007",
+    lastDonation: "2026-11-25",
+    registeredAt: "2026-11-20",
     seed: true,
   },
 ];

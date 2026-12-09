@@ -28,6 +28,8 @@ interface DonorStore {
   ready: boolean;
   registerDonor: (donor: Omit<Donor, "id" | "registeredAt">) => Donor;
   removeDonor: (id: string) => void;
+  /** Log a new donation for one of your own (locally stored) donors. */
+  recordDonation: (id: string, date: string) => void;
 }
 
 const DonorContext = createContext<DonorStore | null>(null);
@@ -84,9 +86,23 @@ export function DonorProvider({ children }: { children: ReactNode }) {
     });
   }, []);
 
+  const recordDonation = useCallback((id: string, date: string) => {
+    setLocal((prev) => {
+      const next = prev.map((d) =>
+        d.id === id ? { ...d, lastDonation: date } : d,
+      );
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+      } catch {
+        // ignore
+      }
+      return next;
+    });
+  }, []);
+
   const value = useMemo(
-    () => ({ donors, ready, registerDonor, removeDonor }),
-    [donors, ready, registerDonor, removeDonor],
+    () => ({ donors, ready, registerDonor, removeDonor, recordDonation }),
+    [donors, ready, registerDonor, removeDonor, recordDonation],
   );
 
   return <DonorContext.Provider value={value}>{children}</DonorContext.Provider>;
