@@ -26,13 +26,17 @@ Live site: https://husnainnnn.github.io/Blood-Donor-Hub/
   register on this device can log a new donation from their profile, which
   updates their next eligible date. A recently-donated demo donor shows the
   "not yet eligible" state.
+- **Matching + SOS alerts** — every open request shows its matching donors
+  (compatible blood groups only, eligible donors first, same-city first),
+  and each request has a detail page listing all matches plus compatible
+  donors who become eligible soon. Critical open requests get an SOS flag on
+  the card and an SOS alert banner on the home page and the request board.
 - **Demo mode** — all data lives in the browser (localStorage). Seven fictional
   demo donors are included so the hub never looks empty.
 
-Coming next (one feature a day, 10–15 Dec 2026): matching + SOS alerts,
-donation history + badges + certificates, camps + WhatsApp connect,
-compatibility chart + hospital directory + leaderboard, eligible-again
-reminders, final polish.
+Coming next (one feature a day, 11–15 Dec 2026): donation history + badges +
+certificates, camps + WhatsApp connect, compatibility chart + hospital
+directory + leaderboard, eligible-again reminders, final polish.
 
 ## Run it locally
 
