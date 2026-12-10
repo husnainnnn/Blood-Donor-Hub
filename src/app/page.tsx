@@ -85,24 +85,59 @@ export default function HomePage() {
         ))}
       </section>
 
-      {/* Open blood requests */}
+      {/* Open blood requests — SOS alert when a critical request is open */}
       {openRequests.length > 0 && (
-        <section className="animate-fade-up stagger-2 flex flex-wrap items-center justify-between gap-4 rounded-3xl border border-blood-200 bg-blood-50 px-6 py-5">
+        <section
+          className={`animate-fade-up stagger-2 flex flex-wrap items-center justify-between gap-4 rounded-3xl border px-6 py-5 ${
+            criticalRequests.length > 0
+              ? "border-blood-500 bg-blood-600 text-white shadow-sm"
+              : "border-blood-200 bg-blood-50"
+          }`}
+        >
           <div>
-            <p className="flex items-center gap-2 text-sm font-bold text-blood-700">
-              <span className="h-2 w-2 rounded-full bg-blood-600 animate-pulse-dot" />
-              {openRequests.length} {openRequests.length === 1 ? "blood request" : "blood requests"} open
-              {criticalRequests.length > 0 &&
-                ` — ${criticalRequests.length} critical`}
+            <p
+              className={`flex items-center gap-2 text-sm font-bold ${
+                criticalRequests.length > 0 ? "text-white" : "text-blood-700"
+              }`}
+            >
+              <span
+                className={`h-2 w-2 rounded-full animate-pulse-dot ${
+                  criticalRequests.length > 0 ? "bg-white" : "bg-blood-600"
+                }`}
+              />
+              {criticalRequests.length > 0
+                ? `SOS — ${criticalRequests.length} critical ${criticalRequests.length === 1 ? "request needs" : "requests need"} blood now`
+                : `${openRequests.length} ${openRequests.length === 1 ? "blood request" : "blood requests"} open`}
             </p>
-            <p className="mt-1 text-sm text-stone-600">
-              Patients in Faisalabad and nearby cities are waiting for a donor
-              right now.
-            </p>
+            {criticalRequests.length > 0 ? (
+              <ul className="mt-2 space-y-1 text-sm text-blood-100">
+                {criticalRequests.map((r) => (
+                  <li key={r.id}>
+                    <Link
+                      href={`/request?id=${encodeURIComponent(r.id)}`}
+                      className="font-semibold text-white hover:underline"
+                    >
+                      {r.patientName} · {r.bloodGroup} · {r.unitsNeeded}{" "}
+                      {r.unitsNeeded === 1 ? "unit" : "units"}
+                    </Link>{" "}
+                    — {r.hospital}
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="mt-1 text-sm text-stone-600">
+                Patients in Faisalabad and nearby cities are waiting for a
+                donor right now.
+              </p>
+            )}
           </div>
           <Link
             href="/requests"
-            className="rounded-full bg-blood-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-blood-700"
+            className={`rounded-full px-5 py-2.5 text-sm font-semibold ${
+              criticalRequests.length > 0
+                ? "bg-white text-blood-700 hover:bg-blood-50"
+                : "bg-blood-600 text-white hover:bg-blood-700"
+            }`}
           >
             View requests
           </Link>
