@@ -131,6 +131,32 @@ export default function RequestsPage() {
         </p>
       )}
 
+      {/* SOS alert — critical open requests, with a link to their matches */}
+      {criticalCount > 0 && (
+        <div className="animate-fade-in rounded-3xl bg-blood-600 px-6 py-5 text-white shadow-sm">
+          <p className="flex items-center gap-2 text-sm font-bold uppercase tracking-widest">
+            <span className="h-2.5 w-2.5 rounded-full bg-white animate-pulse-dot" />
+            SOS — {criticalCount} critical {criticalCount === 1 ? "request needs" : "requests need"} blood now
+          </p>
+          <ul className="mt-2 space-y-1 text-sm text-blood-100">
+            {requests
+              .filter((r) => r.status === "open" && r.urgency === "critical")
+              .map((r) => (
+                <li key={r.id}>
+                  <Link
+                    href={`/request?id=${encodeURIComponent(r.id)}`}
+                    className="font-semibold text-white hover:underline"
+                  >
+                    {r.patientName} · {r.bloodGroup} · {r.unitsNeeded}{" "}
+                    {r.unitsNeeded === 1 ? "unit" : "units"}
+                  </Link>{" "}
+                  — {r.hospital} · see matching donors
+                </li>
+              ))}
+          </ul>
+        </div>
+      )}
+
       {showForm && (
         <form
           onSubmit={handleSubmit}
