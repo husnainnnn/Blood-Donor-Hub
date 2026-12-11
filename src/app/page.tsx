@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useDonors, useRequests } from "@/lib/store";
 import { BLOOD_GROUPS, isEligible } from "@/lib/donors";
+import { donationCount } from "@/lib/donations";
 import DonorCard from "@/components/DonorCard";
 
 function useCountUp(target: number, durationMs = 900): number {
@@ -30,10 +31,12 @@ export default function HomePage() {
   const available = donors.filter((d) => isEligible(d.lastDonation)).length;
   const groupsCovered = new Set(donors.map((d) => d.bloodGroup)).size;
   const citiesCovered = new Set(donors.map((d) => d.city)).size;
+  const totalDonations = donors.reduce((sum, d) => sum + donationCount(d), 0);
 
   const donorsCount = useCountUp(donors.length);
   const availableCount = useCountUp(available);
   const groupsCount = useCountUp(groupsCovered);
+  const donationsCount = useCountUp(totalDonations);
 
   return (
     <div className="space-y-10">
@@ -66,11 +69,12 @@ export default function HomePage() {
       </section>
 
       {/* Stats */}
-      <section className="grid grid-cols-3 gap-3 sm:gap-4">
+      <section className="grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4">
         {[
           { value: donorsCount, label: "Registered donors" },
           { value: availableCount, label: "Available now" },
           { value: groupsCount, label: "Blood groups covered", suffix: ` / ${BLOOD_GROUPS.length}` },
+          { value: donationsCount, label: "Donations recorded" },
         ].map((stat, i) => (
           <div
             key={stat.label}
