@@ -18,6 +18,15 @@ import {
   nextEligibleDate,
 } from "@/lib/donors";
 import { EligibilityBadge } from "@/components/DonorCard";
+import {
+  DONOR_BADGES,
+  currentBadge,
+  donationCount,
+  donationHistory,
+  downloadCertificate,
+  livesHelpedEstimate,
+  nextBadge,
+} from "@/lib/donations";
 
 const inputClass =
   "w-full rounded-xl border border-stone-300 bg-white px-3.5 py-2.5 text-sm text-stone-900 outline-none focus:border-blood-600 focus:ring-2 focus:ring-blood-100";
@@ -30,6 +39,7 @@ function DonorProfileInner() {
 
   const today = new Date().toISOString().slice(0, 10);
   const [donationDate, setDonationDate] = useState(today);
+  const [donationLocation, setDonationLocation] = useState("");
   const [recorded, setRecorded] = useState(false);
   const [error, setError] = useState("");
 
@@ -75,6 +85,10 @@ function DonorProfileInner() {
   // Only donors registered on this device can log a donation here;
   // the demo seed donors are read-only.
   const ownDonor = !donor.seed;
+  const history = donationHistory(donor);
+  const totalDonations = donationCount(donor);
+  const badge = currentBadge(donor);
+  const upcomingBadge = nextBadge(donor);
 
   function handleRecord() {
     setError("");
@@ -86,7 +100,11 @@ function DonorProfileInner() {
       setError("The donation date cannot be in the future.");
       return;
     }
-    recordDonation(donor!.id, donationDate);
+    if (history.some((record) => record.date === donationDate)) {
+      setError("A donation on that date is already in your history.");
+      return;
+    }
+    recordDonation(donor!.id, donationDate, donationLocation);
     setRecorded(true);
   }
 
@@ -120,6 +138,15 @@ function DonorProfileInner() {
         </div>
         <div className="mt-4 flex flex-wrap items-center gap-3">
           <EligibilityBadge donor={donor} />
+          {badge && (
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-blood-600 px-2.5 py-1 text-xs font-semibold text-white">
+              <svg viewBox="0 0 24 24" fill="currentColor" className="h-3.5 w-3.5" aria-hidden="true">
+                <path d="M12 2.5c3.5 4.6 7 8.6 7 12.3a7 7 0 1 1-14 0C5 11.1 8.5 7.1 12 2.5Z" />
+              </svg>
+              {badge.name} · {totalDonations}{" "}
+              {totalDonations === 1 ? "donation" : "donations"}
+            </span>
+          )}
           <span className="text-xs text-stone-400">
             Registered {formatDate(donor.registeredAt)}
           </span>
@@ -208,17 +235,122 @@ function DonorProfileInner() {
         </div>
       </section>
 
+
+      {/* Badges */}
+      <section className="rounded-3xl border border-stone-200 bg-white p-6 shadow-sm sm:p-8">
+        <h2 className="text-lg font-bold text-stone-900">Donor badges</h2>
+        <p className="mt-1 text-sm text-stone-500">
+          {totalDonations === 0
+            ? "No donations yet — the first one earns the First Drop badge."
+            : `${totalDonations} ${totalDonations === 1 ? "donation" : "donations"} recorded — up to ${livesHelpedEstimate(donor)} lives helped.`}
+          {upcomingBadge && totalDonations > 0 && (
+            <>
+              {" "}
+              {upcomingBadge.threshold - totalDonations} more to earn{" "}
+              <strong className="text-blood-700">{upcomingBadge.name}</strong>.
+            </>
+          )}
+          {!upcomingBadge && " Every badge earned — a true legend."}
+        </p>
+        <ul className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          {DONOR_BADGES.map((b, i) => {
+            const earned = totalDonations >= b.threshold;
+            return (
+              <li
+                key={b.id}
+                className={`animate-fade-up rounded-2xl border p-4 ${
+                  earned
+                    ? "border-blood-200 bg-blood-50"
+                    : "border-stone-200 bg-stone-50 opacity-70"
+                }`}
+                style={{ animationDelay: `${i * 60}ms` }}
+              >
+                <span
+                  className={`flex h-10 w-10 items-center justify-center rounded-full ${
+                    earned ? "bg-blood-600 text-white" : "bg-stone-200 text-stone-400"
+                  }`}
+                >
+                  <svg viewBox="0 0 24 24" fill="currentColor" className="h-5 w-5" aria-hidden="true">
+                    <path d="M12 2.5c3.5 4.6 7 8.6 7 12.3a7 7 0 1 1-14 0C5 11.1 8.5 7.1 12 2.5Z" />
+                  </svg>
+                </span>
+                <p className="mt-2.5 font-semibold text-stone-900">{b.name}</p>
+                <p className="mt-0.5 text-xs text-stone-500">
+                  {earned ? b.description : `Donate ${b.threshold} times to earn this badge`}
+                </p>
+                <p
+                  className={`mt-2 text-xs font-bold uppercase tracking-wide ${
+                    earned ? "text-blood-700" : "text-stone-400"
+                  }`}
+                >
+                  {earned ? "Earned" : `${Math.min(totalDonations, b.threshold)} / ${b.threshold}`}
+                </p>
+              </li>
+            );
+          })}
+        </ul>
+      </section>
+
+      {/* Donation history */}
+      <section className="rounded-3xl border border-stone-200 bg-white p-6 shadow-sm sm:p-8">
+        <h2 className="text-lg font-bold text-stone-900">Donation history</h2>
+        {history.length === 0 ? (
+          <p className="mt-2 text-sm text-stone-500">
+            No donations recorded yet.
+            {ownDonor
+              ? " Log your first donation below and it will appear here with a downloadable certificate."
+              : " When this donor gives blood, it will appear here."}
+          </p>
+        ) : (
+          <ol className="mt-5 space-y-0">
+            {history.map((record, i) => (
+              <li key={record.id} className="relative flex gap-4 pb-6 last:pb-0">
+                {i < history.length - 1 && (
+                  <span className="absolute left-[7px] top-5 h-full w-0.5 bg-blood-100" aria-hidden="true" />
+                )}
+                <span className="relative mt-1 h-4 w-4 shrink-0 rounded-full border-2 border-blood-600 bg-white" aria-hidden="true" />
+                <div className="flex flex-1 flex-wrap items-start justify-between gap-3">
+                  <div>
+                    <p className="font-semibold text-stone-900">
+                      {formatDate(record.date)}
+                      {i === 0 && (
+                        <span className="ml-2 rounded-full bg-blood-50 px-2 py-0.5 text-xs font-semibold text-blood-700">
+                          Most recent
+                        </span>
+                      )}
+                    </p>
+                    <p className="mt-0.5 text-sm text-stone-500">
+                      {donor.bloodGroup} whole blood
+                      {record.location ? ` · ${record.location}` : ""}
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => downloadCertificate(donor, record)}
+                    className="rounded-full border border-blood-200 bg-white px-4 py-1.5 text-sm font-semibold text-blood-700 hover:bg-blood-50"
+                  >
+                    Download certificate
+                  </button>
+                </div>
+              </li>
+            ))}
+          </ol>
+        )}
+      </section>
+
       {/* Record a donation (own donors only) */}
       {ownDonor && (
         <section className="rounded-3xl border border-blood-200 bg-blood-50 p-6 shadow-sm sm:p-8">
           <h2 className="text-lg font-bold text-stone-900">Record a donation</h2>
           <p className="mt-1 text-sm text-stone-600">
-            Donated since registering? Log the date and the hub will work out
-            the next eligible date for you.
+            Donated since registering? Log it here — it joins your donation
+            history, counts towards your badges, gets a downloadable
+            certificate, and the hub works out your next eligible date.
           </p>
           {recorded ? (
             <p className="mt-4 animate-fade-in rounded-xl bg-white px-4 py-3 text-sm font-medium text-blood-700 shadow-sm">
-              Donation recorded — your next eligible date is now{" "}
+              Donation recorded in your history — your next eligible date is
+              now{" "}
               {nextEligibleDate(donationDate)
                 ? formatDate(nextEligibleDate(donationDate)!)
                 : "—"}
@@ -239,6 +371,22 @@ function DonorProfileInner() {
                   value={donationDate}
                   max={today}
                   onChange={(e) => setDonationDate(e.target.value)}
+                  className={inputClass}
+                />
+              </div>
+              <div className="min-w-44 flex-1">
+                <label
+                  htmlFor="donation-location"
+                  className="mb-1.5 block text-sm font-semibold text-stone-700"
+                >
+                  Where did you donate? <span className="font-normal text-stone-400">(optional)</span>
+                </label>
+                <input
+                  id="donation-location"
+                  type="text"
+                  value={donationLocation}
+                  onChange={(e) => setDonationLocation(e.target.value)}
+                  placeholder="e.g. Blood Donation Society camp"
                   className={inputClass}
                 />
               </div>
