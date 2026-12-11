@@ -31,12 +31,18 @@ Live site: https://husnainnnn.github.io/Blood-Donor-Hub/
   and each request has a detail page listing all matches plus compatible
   donors who become eligible soon. Critical open requests get an SOS flag on
   the card and an SOS alert banner on the home page and the request board.
+- **Donation history + badges + certificates** — every donor profile shows
+  a donation history timeline, milestone badges (First Drop, Regular Donor,
+  Lifesaver, Hero Donor, Legend Donor) with progress to the next badge, and
+  a downloadable certificate for each donation. Donations you log from your
+  profile join the history and count towards badges; donor cards and the
+  home stats show donation counts too.
 - **Demo mode** — all data lives in the browser (localStorage). Seven fictional
   demo donors are included so the hub never looks empty.
 
-Coming next (one feature a day, 11–15 Dec 2026): donation history + badges +
-certificates, camps + WhatsApp connect, compatibility chart + hospital
-directory + leaderboard, eligible-again reminders, final polish.
+Coming next (one feature a day, 12–15 Dec 2026): camps + WhatsApp connect,
+compatibility chart + hospital directory + leaderboard, eligible-again
+reminders, final polish.
 
 ## Run it locally
 
