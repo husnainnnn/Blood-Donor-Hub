@@ -15,6 +15,12 @@ export const BLOOD_GROUPS = [
 
 export type BloodGroup = (typeof BLOOD_GROUPS)[number];
 
+export interface DonationRecord {
+  id: string;
+  date: string; // ISO date
+  location?: string;
+}
+
 export interface Donor {
   id: string;
   name: string;
@@ -23,6 +29,7 @@ export interface Donor {
   campus: string;
   phone: string;
   lastDonation: string | null; // ISO date, null = never donated
+  donations?: DonationRecord[]; // full donation history, oldest first
   registeredAt: string; // ISO date
   seed?: boolean;
 }
@@ -96,6 +103,11 @@ export const CAMPUSES = [
   "Other / not a student",
 ];
 
+/** Build a seed donor's history from dates (oldest first, >= 90 days apart). */
+function seedHistory(donorId: string, location: string, dates: string[]): DonationRecord[] {
+  return dates.map((date, i) => ({ id: `${donorId}-donation-${i + 1}`, date, location }));
+}
+
 /** Fictional demo donors so the hub never looks empty. Never real people. */
 export const SEED_DONORS: Donor[] = [
   {
@@ -106,6 +118,7 @@ export const SEED_DONORS: Donor[] = [
     campus: "FAST-NUCES CFD",
     phone: "0300-0000001",
     lastDonation: "2025-09-10",
+    donations: seedHistory("seed-1", "City blood bank, Faisalabad", ["2024-05-12", "2024-09-14", "2025-01-18", "2025-05-20", "2025-09-10"]),
     registeredAt: "2025-09-01",
     seed: true,
   },
@@ -117,6 +130,7 @@ export const SEED_DONORS: Donor[] = [
     campus: "GC University Faisalabad",
     phone: "0300-0000002",
     lastDonation: "2025-10-22",
+    donations: seedHistory("seed-2", "City blood bank, Faisalabad", ["2025-02-15", "2025-06-20", "2025-10-22"]),
     registeredAt: "2025-09-02",
     seed: true,
   },
@@ -128,6 +142,7 @@ export const SEED_DONORS: Donor[] = [
     campus: "FAST-NUCES CFD",
     phone: "0300-0000003",
     lastDonation: "2025-08-05",
+    donations: seedHistory("seed-3", "Blood Donation Society camp, FAST-NUCES CFD", ["2022-08-10", "2022-12-12", "2023-04-15", "2023-08-19", "2023-12-20", "2024-04-22", "2024-08-24", "2024-12-26", "2025-04-28", "2025-08-05"]),
     registeredAt: "2025-09-03",
     seed: true,
   },
@@ -139,6 +154,7 @@ export const SEED_DONORS: Donor[] = [
     campus: "Punjab University",
     phone: "0300-0000004",
     lastDonation: null,
+    donations: [],
     registeredAt: "2025-09-04",
     seed: true,
   },
@@ -150,6 +166,7 @@ export const SEED_DONORS: Donor[] = [
     campus: "FAST-NUCES CFD",
     phone: "0300-0000005",
     lastDonation: "2025-11-15",
+    donations: seedHistory("seed-5", "Blood Donation Society camp, FAST-NUCES CFD", ["2025-07-10", "2025-11-15"]),
     registeredAt: "2025-09-05",
     seed: true,
   },
@@ -161,6 +178,7 @@ export const SEED_DONORS: Donor[] = [
     campus: "FAST-NUCES Islamabad",
     phone: "0300-0000006",
     lastDonation: "2025-07-20",
+    donations: seedHistory("seed-6", "City blood bank, Islamabad", ["2023-07-22", "2023-11-25", "2024-03-28", "2024-07-30", "2024-12-02", "2025-04-05", "2025-07-20"]),
     registeredAt: "2025-09-06",
     seed: true,
   },
@@ -174,6 +192,7 @@ export const SEED_DONORS: Donor[] = [
     campus: "FAST-NUCES CFD",
     phone: "0300-0000007",
     lastDonation: "2026-11-25",
+    donations: seedHistory("seed-7", "Blood Donation Society camp, FAST-NUCES CFD", ["2026-11-25"]),
     registeredAt: "2026-11-20",
     seed: true,
   },

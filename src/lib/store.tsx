@@ -14,6 +14,7 @@ import {
   type ReactNode,
 } from "react";
 import { SEED_DONORS, type Donor } from "./donors";
+import { donationHistory } from "./donations";
 import {
   SEED_REQUESTS,
   type BloodRequest,
@@ -26,10 +27,10 @@ const REQUESTS_STORAGE_KEY = "blood-donor-hub:requests:v1";
 interface DonorStore {
   donors: Donor[];
   ready: boolean;
-  registerDonor: (donor: Omit<Donor, "id" | "registeredAt">) => Donor;
+  registerDonor: (donor: Omit<Donor, "id" | "registeredAt" | "donations">) => Donor;
   removeDonor: (id: string) => void;
-  /** Log a new donation for one of your own (locally stored) donors. */
-  recordDonation: (id: string, date: string) => void;
+  /** Log a new donation (added to the donor's history) for one of your own donors. */
+  recordDonation: (id: string, date: string, location?: string) => void;
 }
 
 const DonorContext = createContext<DonorStore | null>(null);
@@ -56,10 +57,16 @@ export function DonorProvider({ children }: { children: ReactNode }) {
 
   const donors = useMemo(() => [...local, ...SEED_DONORS], [local]);
 
-  const registerDonor = useCallback((input: Omit<Donor, "id" | "registeredAt">) => {
+  const registerDonor = useCallback((input: Omit<Donor, "id" | "registeredAt" | "donations">) => {
+    const id = `local-${Date.now()}`;
     const donor: Donor = {
       ...input,
-      id: `local-${Date.now()}`,
+      id,
+      // A last-donation date given at registration becomes the first
+      // entry in the donor's history.
+      donations: input.lastDonation
+        ? [{ id: `${id}-donation-1`, date: input.lastDonation }]
+        : [],
       registeredAt: new Date().toISOString().slice(0, 10),
     };
     setLocal((prev) => {
@@ -86,11 +93,27 @@ export function DonorProvider({ children }: { children: ReactNode }) {
     });
   }, []);
 
-  const recordDonation = useCallback((id: string, date: string) => {
+  const recordDonation = useCallback((id: string, date: string, location?: string) => {
     setLocal((prev) => {
-      const next = prev.map((d) =>
-        d.id === id ? { ...d, lastDonation: date } : d,
-      );
+      const next = prev.map((d) => {
+        if (d.id !== id) return d;
+        const history = donationHistory(d);
+        if (history.some((record) => record.date === date)) return d;
+        const donations = [
+          ...history,
+          {
+            id: `${id}-donation-${Date.now()}`,
+            date,
+            ...(location?.trim() ? { location: location.trim() } : {}),
+          },
+        ].sort((a, b) => a.date.localeCompare(b.date));
+        return {
+          ...d,
+          donations,
+          lastDonation:
+            d.lastDonation && d.lastDonation > date ? d.lastDonation : date,
+        };
+      });
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
       } catch {
