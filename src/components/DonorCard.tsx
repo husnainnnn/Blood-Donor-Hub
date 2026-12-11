@@ -8,6 +8,7 @@ import {
   nextEligibleDate,
   type Donor,
 } from "@/lib/donors";
+import { currentBadge, donationCount } from "@/lib/donations";
 
 export function EligibilityBadge({ donor }: { donor: Donor }) {
   if (isEligible(donor.lastDonation)) {
@@ -60,6 +61,19 @@ export default function DonorCard({ donor, index }: { donor: Donor; index: numbe
             : "First-time donor"}
         </span>
       </div>
+      {donationCount(donor) > 0 && (
+        <p className="mt-2.5 flex flex-wrap items-center gap-1.5 text-xs text-stone-500">
+          <span className="font-semibold text-stone-700">
+            {donationCount(donor)}{" "}
+            {donationCount(donor) === 1 ? "donation" : "donations"}
+          </span>
+          {currentBadge(donor) && (
+            <span className="rounded-full bg-blood-50 px-2 py-0.5 font-semibold text-blood-700">
+              {currentBadge(donor)!.name}
+            </span>
+          )}
+        </p>
+      )}
       <div className="mt-3 border-t border-stone-100 pt-3">
         <Link
           href={`/donor?id=${encodeURIComponent(donor.id)}`}
