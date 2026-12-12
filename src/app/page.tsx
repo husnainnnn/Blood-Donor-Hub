@@ -2,9 +2,11 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { useDonors, useRequests } from "@/lib/store";
+import { useCamps, useDonors, useRequests } from "@/lib/store";
 import { BLOOD_GROUPS, isEligible } from "@/lib/donors";
 import { donationCount } from "@/lib/donations";
+import { campWhenLabel, formatCampTime, isUpcomingCamp, sortCamps } from "@/lib/camps";
+import { formatDate } from "@/lib/donors";
 import DonorCard from "@/components/DonorCard";
 
 function useCountUp(target: number, durationMs = 900): number {
@@ -26,6 +28,8 @@ function useCountUp(target: number, durationMs = 900): number {
 export default function HomePage() {
   const { donors, ready } = useDonors();
   const { requests } = useRequests();
+  const { camps } = useCamps();
+  const nextCamp = sortCamps(camps).find((c) => isUpcomingCamp(c)) ?? null;
   const openRequests = requests.filter((r) => r.status === "open");
   const criticalRequests = openRequests.filter((r) => r.urgency === "critical");
   const available = donors.filter((d) => isEligible(d.lastDonation)).length;
@@ -144,6 +148,28 @@ export default function HomePage() {
             }`}
           >
             View requests
+          </Link>
+        </section>
+      )}
+
+      {/* Next donation camp */}
+      {nextCamp && (
+        <section className="animate-fade-up stagger-2 flex flex-wrap items-center justify-between gap-4 rounded-3xl border border-blood-200 bg-white px-6 py-5 shadow-sm">
+          <div>
+            <p className="text-sm font-bold text-blood-700">
+              Next donation camp — {campWhenLabel(nextCamp).toLowerCase()}
+            </p>
+            <p className="mt-1 font-semibold text-stone-900">{nextCamp.title}</p>
+            <p className="mt-0.5 text-sm text-stone-500">
+              {formatDate(nextCamp.date)} · {formatCampTime(nextCamp.startTime, nextCamp.endTime)} ·{" "}
+              {nextCamp.venue}
+            </p>
+          </div>
+          <Link
+            href="/camps"
+            className="rounded-full bg-blood-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-blood-700"
+          >
+            View camps &amp; RSVP
           </Link>
         </section>
       )}
