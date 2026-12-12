@@ -37,12 +37,18 @@ Live site: https://husnainnnn.github.io/Blood-Donor-Hub/
   a downloadable certificate for each donation. Donations you log from your
   profile join the history and count towards badges; donor cards and the
   home stats show donation counts too.
+- **Camps + WhatsApp connect** — a camps page lists upcoming donation
+  camps (date, time, venue, target units) with RSVP: donors confirm with
+  their name and blood group, see how many are going, and can cancel;
+  societies can list their own camp. Donors who tick the WhatsApp consent
+  box at registration get a WhatsApp button on their card and profile
+  that opens a chat with a ready-made polite message — no consent, no
+  button.
 - **Demo mode** — all data lives in the browser (localStorage). Seven fictional
   demo donors are included so the hub never looks empty.
 
-Coming next (one feature a day, 12–15 Dec 2026): camps + WhatsApp connect,
-compatibility chart + hospital directory + leaderboard, eligible-again
-reminders, final polish.
+Coming next (one feature a day, 13–15 Dec 2026): compatibility chart +
+hospital directory + leaderboard, eligible-again reminders, final polish.
 
 ## Run it locally
 
