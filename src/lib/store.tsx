@@ -20,9 +20,12 @@ import {
   type BloodRequest,
   type RequestStatus,
 } from "./requests";
+import { SEED_CAMPS, type BloodCamp, type CampRsvp } from "./camps";
 
 const STORAGE_KEY = "blood-donor-hub:donors:v1";
 const REQUESTS_STORAGE_KEY = "blood-donor-hub:requests:v1";
+const CAMPS_STORAGE_KEY = "blood-donor-hub:camps:v1";
+const RSVPS_STORAGE_KEY = "blood-donor-hub:camp-rsvps:v1";
 
 interface DonorStore {
   donors: Donor[];
@@ -219,5 +222,116 @@ export function RequestProvider({ children }: { children: ReactNode }) {
 export function useRequests(): RequestStore {
   const ctx = useContext(RequestContext);
   if (!ctx) throw new Error("useRequests must be used inside RequestProvider");
+  return ctx;
+}
+
+
+// ---- Donation camps + RSVPs (same localStorage demo mode) ----
+
+interface CampStore {
+  camps: BloodCamp[];
+  rsvps: CampRsvp[];
+  ready: boolean;
+  addCamp: (input: Omit<BloodCamp, "id" | "rsvpBaseline">) => BloodCamp;
+  rsvpToCamp: (campId: string, name: string, bloodGroup: string) => void;
+  cancelRsvp: (campId: string) => void;
+  hasRsvpd: (campId: string) => boolean;
+}
+
+const CampContext = createContext<CampStore | null>(null);
+
+function loadLocalCamps(): BloodCamp[] {
+  try {
+    const raw = localStorage.getItem(CAMPS_STORAGE_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw) as BloodCamp[];
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+}
+
+function loadRsvps(): CampRsvp[] {
+  try {
+    const raw = localStorage.getItem(RSVPS_STORAGE_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw) as CampRsvp[];
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+}
+
+export function CampProvider({ children }: { children: ReactNode }) {
+  const [local, setLocal] = useState<BloodCamp[]>([]);
+  const [rsvps, setRsvps] = useState<CampRsvp[]>([]);
+  const [ready, setReady] = useState(false);
+
+  useEffect(() => {
+    setLocal(loadLocalCamps());
+    setRsvps(loadRsvps());
+    setReady(true);
+  }, []);
+
+  const camps = useMemo(() => [...local, ...SEED_CAMPS], [local]);
+
+  const addCamp = useCallback((input: Omit<BloodCamp, "id" | "rsvpBaseline">) => {
+    const camp: BloodCamp = { ...input, id: `local-camp-${Date.now()}`, rsvpBaseline: 0 };
+    setLocal((prev) => {
+      const next = [camp, ...prev];
+      try {
+        localStorage.setItem(CAMPS_STORAGE_KEY, JSON.stringify(next));
+      } catch {
+        // Storage full or unavailable — the camp still shows this session.
+      }
+      return next;
+    });
+    return camp;
+  }, []);
+
+  const rsvpToCamp = useCallback((campId: string, name: string, bloodGroup: string) => {
+    setRsvps((prev) => {
+      if (prev.some((r) => r.campId === campId)) return prev;
+      const next = [
+        ...prev,
+        { campId, name, bloodGroup, rsvpAt: new Date().toISOString().slice(0, 10) },
+      ];
+      try {
+        localStorage.setItem(RSVPS_STORAGE_KEY, JSON.stringify(next));
+      } catch {
+        // ignore
+      }
+      return next;
+    });
+  }, []);
+
+  const cancelRsvp = useCallback((campId: string) => {
+    setRsvps((prev) => {
+      const next = prev.filter((r) => r.campId !== campId);
+      try {
+        localStorage.setItem(RSVPS_STORAGE_KEY, JSON.stringify(next));
+      } catch {
+        // ignore
+      }
+      return next;
+    });
+  }, []);
+
+  const hasRsvpd = useCallback(
+    (campId: string) => rsvps.some((r) => r.campId === campId),
+    [rsvps],
+  );
+
+  const value = useMemo(
+    () => ({ camps, rsvps, ready, addCamp, rsvpToCamp, cancelRsvp, hasRsvpd }),
+    [camps, rsvps, ready, addCamp, rsvpToCamp, cancelRsvp, hasRsvpd],
+  );
+
+  return <CampContext.Provider value={value}>{children}</CampContext.Provider>;
+}
+
+export function useCamps(): CampStore {
+  const ctx = useContext(CampContext);
+  if (!ctx) throw new Error("useCamps must be used inside CampProvider");
   return ctx;
 }
