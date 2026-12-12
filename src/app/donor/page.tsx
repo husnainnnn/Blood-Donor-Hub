@@ -18,6 +18,7 @@ import {
   nextEligibleDate,
 } from "@/lib/donors";
 import { EligibilityBadge } from "@/components/DonorCard";
+import WhatsAppButton from "@/components/WhatsAppButton";
 import {
   DONOR_BADGES,
   currentBadge,
@@ -131,6 +132,22 @@ function DonorProfileInner() {
                 <span className="ml-2 text-xs text-stone-400">(demo number)</span>
               )}
             </p>
+            <div className="mt-3">
+              {donor.whatsappConsent ? (
+                <span className="flex flex-wrap items-center gap-2">
+                  <WhatsAppButton donor={donor} label="Chat on WhatsApp" />
+                  <span className="text-xs text-stone-400">
+                    {donor.name.split(" ")[0]} agreed to WhatsApp contact from
+                    patients.
+                  </span>
+                </span>
+              ) : (
+                <p className="text-xs text-stone-400">
+                  WhatsApp contact is off for this donor — they have not opted
+                  in, so please use the phone number above.
+                </p>
+              )}
+            </div>
           </div>
           <span className="rounded-2xl bg-blood-600 px-4 py-2 text-xl font-bold text-white">
             {donor.bloodGroup}
