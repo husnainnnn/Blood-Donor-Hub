@@ -25,6 +25,7 @@ export default function RegisterPage() {
   const [phone, setPhone] = useState("");
   const [lastDonation, setLastDonation] = useState("");
   const [neverDonated, setNeverDonated] = useState(false);
+  const [whatsappConsent, setWhatsappConsent] = useState(false);
   const [error, setError] = useState("");
   const [saved, setSaved] = useState<null | {
     id: string;
@@ -64,6 +65,7 @@ export default function RegisterPage() {
       city,
       campus,
       phone: phone.trim(),
+      whatsappConsent,
       lastDonation: donation,
     });
     setSaved({
@@ -81,6 +83,7 @@ export default function RegisterPage() {
     setPhone("");
     setLastDonation("");
     setNeverDonated(false);
+    setWhatsappConsent(false);
   }
 
   if (saved) {
@@ -222,6 +225,24 @@ export default function RegisterPage() {
             className={inputClass}
             autoComplete="tel"
           />
+        </div>
+
+        <div className="rounded-2xl border border-stone-200 bg-stone-50 p-4">
+          <label className="flex cursor-pointer items-start gap-2.5 text-sm text-stone-700">
+            <input
+              type="checkbox"
+              checked={whatsappConsent}
+              onChange={(e) => setWhatsappConsent(e.target.checked)}
+              className="mt-0.5 h-4 w-4 accent-green-600"
+            />
+            <span>
+              <strong className="font-semibold">WhatsApp connect (optional).</strong>{" "}
+              I agree that patients and families may contact me on WhatsApp at
+              the number above when they need my blood group. A WhatsApp button
+              will appear on my donor card and profile. Leave this unticked if
+              you would rather only be reached by phone call.
+            </span>
+          </label>
         </div>
 
         <div>
