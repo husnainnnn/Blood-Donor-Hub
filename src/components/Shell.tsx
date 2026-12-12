@@ -3,13 +3,14 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
-import { DonorProvider, RequestProvider } from "@/lib/store";
+import { CampProvider, DonorProvider, RequestProvider } from "@/lib/store";
 import { normalizePathname } from "@/lib/paths";
 
 const NAV_LINKS = [
   { href: "/", label: "Home" },
   { href: "/search", label: "Find donors" },
   { href: "/requests", label: "Blood requests" },
+  { href: "/camps", label: "Camps" },
   { href: "/register", label: "Register as donor" },
 ];
 
@@ -55,6 +56,7 @@ export default function Shell({ children }: { children: ReactNode }) {
   return (
     <DonorProvider>
       <RequestProvider>
+        <CampProvider>
         <Nav />
         <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-6">{children}</main>
         <footer className="border-t border-stone-200 py-4">
@@ -63,6 +65,7 @@ export default function Shell({ children }: { children: ReactNode }) {
             Demo data only; your donors stay in your browser.
           </p>
         </footer>
+        </CampProvider>
       </RequestProvider>
     </DonorProvider>
   );

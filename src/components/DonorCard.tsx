@@ -9,6 +9,7 @@ import {
   type Donor,
 } from "@/lib/donors";
 import { currentBadge, donationCount } from "@/lib/donations";
+import WhatsAppButton from "@/components/WhatsAppButton";
 
 export function EligibilityBadge({ donor }: { donor: Donor }) {
   if (isEligible(donor.lastDonation)) {
@@ -74,13 +75,14 @@ export default function DonorCard({ donor, index }: { donor: Donor; index: numbe
           )}
         </p>
       )}
-      <div className="mt-3 border-t border-stone-100 pt-3">
+      <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-stone-100 pt-3">
         <Link
           href={`/donor?id=${encodeURIComponent(donor.id)}`}
           className="text-sm font-semibold text-blood-700 hover:text-blood-800"
         >
           View profile →
         </Link>
+        <WhatsAppButton donor={donor} />
       </div>
     </li>
   );
