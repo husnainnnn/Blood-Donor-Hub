@@ -4,7 +4,8 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useCamps, useDonors, useRequests } from "@/lib/store";
 import { BLOOD_GROUPS, isEligible } from "@/lib/donors";
-import { donationCount } from "@/lib/donations";
+import { donationCount, rankDonors } from "@/lib/donations";
+import { FACILITIES } from "@/lib/hospitals";
 import { campWhenLabel, formatCampTime, isUpcomingCamp, sortCamps } from "@/lib/camps";
 import { formatDate } from "@/lib/donors";
 import DonorCard from "@/components/DonorCard";
@@ -36,6 +37,7 @@ export default function HomePage() {
   const groupsCovered = new Set(donors.map((d) => d.bloodGroup)).size;
   const citiesCovered = new Set(donors.map((d) => d.city)).size;
   const totalDonations = donors.reduce((sum, d) => sum + donationCount(d), 0);
+  const topDonor = rankDonors(donors)[0] ?? null;
 
   const donorsCount = useCountUp(donors.length);
   const availableCount = useCountUp(available);
@@ -196,6 +198,50 @@ export default function HomePage() {
             );
           })}
         </div>
+      </section>
+
+      {/* Guide: compatibility, hospitals, leaderboard */}
+      <section className="animate-fade-up stagger-3 grid gap-3 sm:grid-cols-3 sm:gap-4">
+        <Link
+          href="/guide#compatibility"
+          className="rounded-3xl border border-stone-200 bg-white p-5 shadow-sm hover:border-blood-200"
+        >
+          <p className="font-bold text-stone-900">Who can donate to whom?</p>
+          <p className="mt-1 text-sm text-stone-500">
+            Interactive compatibility chart — O- gives to everyone, AB+
+            receives from everyone.
+          </p>
+          <p className="mt-3 text-sm font-semibold text-blood-700">
+            Check your group →
+          </p>
+        </Link>
+        <Link
+          href="/guide#hospitals"
+          className="rounded-3xl border border-stone-200 bg-white p-5 shadow-sm hover:border-blood-200"
+        >
+          <p className="font-bold text-stone-900">Hospitals &amp; blood banks</p>
+          <p className="mt-1 text-sm text-stone-500">
+            {FACILITIES.length} places our requests and camps work with, in
+            Faisalabad, Lahore, Karachi and Islamabad.
+          </p>
+          <p className="mt-3 text-sm font-semibold text-blood-700">
+            Browse the directory →
+          </p>
+        </Link>
+        <Link
+          href="/guide#leaderboard"
+          className="rounded-3xl border border-stone-200 bg-white p-5 shadow-sm hover:border-blood-200"
+        >
+          <p className="font-bold text-stone-900">Top donors</p>
+          <p className="mt-1 text-sm text-stone-500">
+            {topDonor
+              ? `${topDonor.donor.name} leads with ${topDonor.donations} donations — up to ${topDonor.livesHelped} lives helped.`
+              : "The donors who keep showing up, ranked by donations."}
+          </p>
+          <p className="mt-3 text-sm font-semibold text-blood-700">
+            See the leaderboard →
+          </p>
+        </Link>
       </section>
 
       {/* Donor list */}
