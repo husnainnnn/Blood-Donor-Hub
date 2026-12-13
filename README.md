@@ -44,11 +44,19 @@ Live site: https://husnainnnn.github.io/Blood-Donor-Hub/
   box at registration get a WhatsApp button on their card and profile
   that opens a chat with a ready-made polite message — no consent, no
   button.
+- **Compatibility chart + hospital directory + leaderboard** — a guide page
+  with an interactive chart (pick a group: who it can receive from / give
+  to, how many compatible donors are available, and the full 8×8 matrix),
+  a searchable directory of the hospitals and blood banks our requests and
+  camps work with (filter by city and type; contact numbers are clearly
+  marked demo placeholders), and a top-donors leaderboard ranked by
+  recorded donations with badges and lives-helped estimates. The home page
+  links into all three.
 - **Demo mode** — all data lives in the browser (localStorage). Seven fictional
   demo donors are included so the hub never looks empty.
 
-Coming next (one feature a day, 13–15 Dec 2026): compatibility chart +
-hospital directory + leaderboard, eligible-again reminders, final polish.
+Coming next (one feature a day, 14–15 Dec 2026): eligible-again reminders,
+final polish.
 
 ## Run it locally
 
