@@ -57,6 +57,44 @@ export function nextBadge(donor: Donor): DonorBadge | null {
   return DONOR_BADGES.find((badge) => count < badge.threshold) ?? null;
 }
 
+// ---- Leaderboard ----
+
+export interface RankedDonor {
+  donor: Donor;
+  /** Competition rank: tied donors share a rank (1, 2, 2, 4 …). */
+  rank: number;
+  donations: number;
+  livesHelped: number;
+}
+
+/**
+ * Top donors by recorded donations. Donors who have not donated yet
+ * are not ranked. Ties break by most recent donation, then name, so
+ * the order is stable between visits.
+ */
+export function rankDonors(donors: Donor[]): RankedDonor[] {
+  const ranked = donors
+    .map((donor) => ({
+      donor,
+      donations: donationCount(donor),
+      livesHelped: livesHelpedEstimate(donor),
+    }))
+    .filter((entry) => entry.donations > 0)
+    .sort((a, b) => {
+      if (b.donations !== a.donations) return b.donations - a.donations;
+      const aLast = a.donor.lastDonation ?? "";
+      const bLast = b.donor.lastDonation ?? "";
+      if (bLast !== aLast) return bLast.localeCompare(aLast);
+      return a.donor.name.localeCompare(b.donor.name);
+    });
+
+  let rank = 0;
+  return ranked.map((entry, i) => {
+    if (i === 0 || entry.donations !== ranked[i - 1].donations) rank = i + 1;
+    return { ...entry, rank };
+  });
+}
+
 // ---- Donation certificate (downloadable SVG, generated in the browser) ----
 
 function escapeXml(text: string): string {

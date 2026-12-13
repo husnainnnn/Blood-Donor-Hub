@@ -84,6 +84,20 @@ export function findMatches(
   return { eligible, notYetEligible };
 }
 
+/** Blood groups a donor with `donorGroup` can give TO (chart view). */
+export function recipientGroupsFor(donorGroup: BloodGroup): BloodGroup[] {
+  return (Object.keys(DONOR_GROUPS_FOR) as BloodGroup[]).filter((recipient) =>
+    DONOR_GROUPS_FOR[recipient].includes(donorGroup),
+  );
+}
+
+/** Short label for the two special groups, or null for the rest. */
+export function universalLabel(group: BloodGroup): string | null {
+  if (group === "O-") return "Universal donor";
+  if (group === "AB+") return "Universal recipient";
+  return null;
+}
+
 /** Is this request an SOS — open and critical? */
 export function isSos(request: BloodRequest): boolean {
   return request.status === "open" && request.urgency === "critical";
