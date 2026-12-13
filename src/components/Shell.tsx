@@ -11,6 +11,7 @@ const NAV_LINKS = [
   { href: "/search", label: "Find donors" },
   { href: "/requests", label: "Blood requests" },
   { href: "/camps", label: "Camps" },
+  { href: "/guide", label: "Guide" },
   { href: "/register", label: "Register as donor" },
 ];
 
@@ -18,7 +19,7 @@ function Nav() {
   const pathname = normalizePathname(usePathname());
   return (
     <header className="border-b border-stone-200 bg-white">
-      <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3">
+      <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-4 gap-y-2 px-4 py-3">
         <Link href="/" className="flex items-center gap-2.5">
           <span className="flex h-9 w-9 items-center justify-center rounded-full bg-blood-600 text-white">
             <svg viewBox="0 0 24 24" fill="currentColor" className="h-5 w-5" aria-hidden="true">
@@ -29,7 +30,7 @@ function Nav() {
             Blood Donor <span className="text-blood-600">Hub</span>
           </span>
         </Link>
-        <nav className="flex items-center gap-1 text-sm font-medium">
+        <nav className="flex flex-wrap items-center gap-1 text-sm font-medium">
           {NAV_LINKS.map((link) => {
             const active = pathname === link.href;
             return (
