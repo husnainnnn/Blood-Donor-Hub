@@ -52,11 +52,23 @@ Live site: https://husnainnnn.github.io/Blood-Donor-Hub/
   marked demo placeholders), and a top-donors leaderboard ranked by
   recorded donations with badges and lives-helped estimates. The home page
   links into all three.
+- **Eligible-again reminders + polish** — a reminders page counts the
+  90 days after every donation: donors registered on your device show as
+  waiting, due soon (lead time you choose: on the day, or 3 / 7 / 14 days
+  before) or eligible now, with a waiting-period progress bar, dismiss /
+  restore per donation cycle, and a downloadable calendar file (.ics)
+  with an alarm so your phone reminds you even with the hub closed.
+  Optional browser notifications (off until you turn them on and grant
+  permission) fire once per cycle when you open the hub. The home page
+  and nav badge flag due reminders; donor profiles and the registration
+  thank-you screen link into them. Demo donors are shown as a preview of
+  each state. Polish: shorter nav with a reminders badge and footer
+  links, keyboard focus rings, and richer page metadata.
 - **Demo mode** — all data lives in the browser (localStorage). Seven fictional
   demo donors are included so the hub never looks empty.
 
-Coming next (one feature a day, 14–15 Dec 2026): eligible-again reminders,
-final polish.
+Coming next (one feature a day, 15 Dec 2026): final polish and
+end-to-end verification.
 
 ## Run it locally
 
