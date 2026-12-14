@@ -14,9 +14,19 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Blood Donor Hub",
+  title: {
+    default: "Blood Donor Hub",
+    template: "%s · Blood Donor Hub",
+  },
   description:
-    "Find blood donors by blood group, register as a donor, and post urgent blood requests. Built for students and the Blood Donation Society.",
+    "Find blood donors by blood group, register as a donor, post urgent blood requests, and get reminded when you are eligible to donate again. Built for students and the Blood Donation Society.",
+  keywords: [
+    "blood donor",
+    "blood donation",
+    "Faisalabad",
+    "Blood Donation Society",
+    "donor eligibility",
+  ],
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

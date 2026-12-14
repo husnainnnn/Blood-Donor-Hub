@@ -109,3 +109,25 @@ body {
     animation: none;
   }
 }
+
+/* ---- Polish: keyboard focus, selection, smooth in-page jumps ---- */
+html {
+  scroll-behavior: smooth;
+}
+
+::selection {
+  background: var(--color-blood-100);
+  color: var(--color-blood-900);
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-blood-600);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}

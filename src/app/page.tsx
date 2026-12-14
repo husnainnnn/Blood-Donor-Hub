@@ -2,7 +2,12 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { useCamps, useDonors, useRequests } from "@/lib/store";
+import { useCamps, useDonors, useReminders, useRequests } from "@/lib/store";
+import {
+  actionableReminders,
+  buildReminders,
+  reminderHeadline,
+} from "@/lib/reminders";
 import { BLOOD_GROUPS, isEligible } from "@/lib/donors";
 import { donationCount, rankDonors } from "@/lib/donations";
 import { FACILITIES } from "@/lib/hospitals";
@@ -30,6 +35,16 @@ export default function HomePage() {
   const { donors, ready } = useDonors();
   const { requests } = useRequests();
   const { camps } = useCamps();
+  const { leadDays, dismissed } = useReminders();
+  const ownDue = actionableReminders(
+    buildReminders(
+      donors.filter((d) => !d.seed),
+      leadDays,
+    ),
+  ).filter((r) => !dismissed.includes(r.key));
+  const nextWaiting = buildReminders(donors, leadDays).find(
+    (r) => r.status === "waiting" || r.status === "due-soon",
+  );
   const nextCamp = sortCamps(camps).find((c) => isUpcomingCamp(c)) ?? null;
   const openRequests = requests.filter((r) => r.status === "open");
   const criticalRequests = openRequests.filter((r) => r.urgency === "critical");
@@ -176,6 +191,32 @@ export default function HomePage() {
         </section>
       )}
 
+      {/* Eligible-again reminders */}
+      <section className="animate-fade-up stagger-2 flex flex-wrap items-center justify-between gap-4 rounded-3xl border border-blood-200 bg-blood-50 px-6 py-5">
+        <div>
+          <p className="flex items-center gap-2 text-sm font-bold text-blood-700">
+            <span className="h-2 w-2 rounded-full bg-blood-600 animate-pulse-dot" />
+            {ownDue.length > 0
+              ? `${ownDue.length} eligible-again ${ownDue.length === 1 ? "reminder" : "reminders"} due`
+              : "Eligible-again reminders"}
+          </p>
+          <p className="mt-1 max-w-xl text-sm text-stone-600">
+            {ownDue.length > 0
+              ? reminderHeadline(ownDue[0]) +
+                (ownDue.length > 1 ? ` — and ${ownDue.length - 1} more.` : ".")
+              : nextWaiting
+                ? `The hub counts the 90 days after every donation and reminds donors when they can give again. Next up: ${reminderHeadline(nextWaiting)}.`
+                : "The hub counts the 90 days after every donation and reminds donors when they can give again."}
+          </p>
+        </div>
+        <Link
+          href="/reminders"
+          className="rounded-full bg-blood-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-blood-700"
+        >
+          View reminders
+        </Link>
+      </section>
+
       {/* Blood groups */}
       <section className="animate-fade-up stagger-2">
         <h2 className="text-lg font-bold text-stone-900">Find by blood group</h2>
@@ -294,7 +335,7 @@ export default function HomePage() {
             {
               step: "3",
               title: "Donate & repeat",
-              text: "After donating, wait 3 months — the hub tracks when you are eligible again.",
+              text: "After donating, wait 3 months — the hub reminds you the moment you are eligible again.",
             },
           ].map((item) => (
             <li key={item.step} className="rounded-2xl bg-white p-4 shadow-sm">
