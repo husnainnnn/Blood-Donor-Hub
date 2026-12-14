@@ -21,6 +21,11 @@ import {
   type RequestStatus,
 } from "./requests";
 import { SEED_CAMPS, type BloodCamp, type CampRsvp } from "./camps";
+import {
+  DEFAULT_LEAD_DAYS,
+  REMINDER_LEAD_OPTIONS,
+  type ReminderLeadDays,
+} from "./reminders";
 
 const STORAGE_KEY = "blood-donor-hub:donors:v1";
 const REQUESTS_STORAGE_KEY = "blood-donor-hub:requests:v1";
@@ -333,5 +338,166 @@ export function CampProvider({ children }: { children: ReactNode }) {
 export function useCamps(): CampStore {
   const ctx = useContext(CampContext);
   if (!ctx) throw new Error("useCamps must be used inside CampProvider");
+  return ctx;
+}
+
+// ---- Eligible-again reminder settings (same localStorage demo mode) ----
+
+const REMINDERS_STORAGE_KEY = "blood-donor-hub:reminders:v1";
+
+interface ReminderSettings {
+  /** Days before the eligible date the reminder starts showing. */
+  leadDays: ReminderLeadDays;
+  /** Browser notifications opted in (permission is asked separately). */
+  browserNotifications: boolean;
+  /** Reminder keys (donor + donation cycle) the user dismissed. */
+  dismissed: string[];
+  /** Reminder keys a browser notification was already shown for. */
+  notified: string[];
+}
+
+interface ReminderStore extends ReminderSettings {
+  ready: boolean;
+  setLeadDays: (days: ReminderLeadDays) => void;
+  setBrowserNotifications: (on: boolean) => void;
+  dismissReminder: (key: string) => void;
+  restoreReminder: (key: string) => void;
+  markNotified: (key: string) => void;
+}
+
+const DEFAULT_REMINDER_SETTINGS: ReminderSettings = {
+  leadDays: DEFAULT_LEAD_DAYS,
+  browserNotifications: false,
+  dismissed: [],
+  notified: [],
+};
+
+const ReminderContext = createContext<ReminderStore | null>(null);
+
+function loadReminderSettings(): ReminderSettings {
+  try {
+    const raw = localStorage.getItem(REMINDERS_STORAGE_KEY);
+    if (!raw) return DEFAULT_REMINDER_SETTINGS;
+    const parsed = JSON.parse(raw) as Partial<ReminderSettings>;
+    return {
+      leadDays: (REMINDER_LEAD_OPTIONS as readonly number[]).includes(
+        parsed.leadDays ?? -1,
+      )
+        ? (parsed.leadDays as ReminderLeadDays)
+        : DEFAULT_LEAD_DAYS,
+      browserNotifications: parsed.browserNotifications === true,
+      dismissed: Array.isArray(parsed.dismissed) ? parsed.dismissed : [],
+      notified: Array.isArray(parsed.notified) ? parsed.notified : [],
+    };
+  } catch {
+    return DEFAULT_REMINDER_SETTINGS;
+  }
+}
+
+export function ReminderProvider({ children }: { children: ReactNode }) {
+  const [settings, setSettings] = useState<ReminderSettings>(
+    DEFAULT_REMINDER_SETTINGS,
+  );
+  const [ready, setReady] = useState(false);
+
+  useEffect(() => {
+    setSettings(loadReminderSettings());
+    setReady(true);
+  }, []);
+
+  const update = useCallback((patch: Partial<ReminderSettings>) => {
+    setSettings((prev) => {
+      const next = { ...prev, ...patch };
+      try {
+        localStorage.setItem(REMINDERS_STORAGE_KEY, JSON.stringify(next));
+      } catch {
+        // Storage full or unavailable — settings still apply this session.
+      }
+      return next;
+    });
+  }, []);
+
+  const setLeadDays = useCallback(
+    (leadDays: ReminderLeadDays) => update({ leadDays }),
+    [update],
+  );
+  const setBrowserNotifications = useCallback(
+    (browserNotifications: boolean) => update({ browserNotifications }),
+    [update],
+  );
+  const dismissReminder = useCallback(
+    (key: string) =>
+      setSettings((prev) => {
+        if (prev.dismissed.includes(key)) return prev;
+        const next = { ...prev, dismissed: [...prev.dismissed, key] };
+        try {
+          localStorage.setItem(REMINDERS_STORAGE_KEY, JSON.stringify(next));
+        } catch {
+          // ignore
+        }
+        return next;
+      }),
+    [],
+  );
+  const restoreReminder = useCallback(
+    (key: string) =>
+      setSettings((prev) => {
+        const next = {
+          ...prev,
+          dismissed: prev.dismissed.filter((k) => k !== key),
+        };
+        try {
+          localStorage.setItem(REMINDERS_STORAGE_KEY, JSON.stringify(next));
+        } catch {
+          // ignore
+        }
+        return next;
+      }),
+    [],
+  );
+  const markNotified = useCallback(
+    (key: string) =>
+      setSettings((prev) => {
+        if (prev.notified.includes(key)) return prev;
+        const next = { ...prev, notified: [...prev.notified, key] };
+        try {
+          localStorage.setItem(REMINDERS_STORAGE_KEY, JSON.stringify(next));
+        } catch {
+          // ignore
+        }
+        return next;
+      }),
+    [],
+  );
+
+  const value = useMemo(
+    () => ({
+      ...settings,
+      ready,
+      setLeadDays,
+      setBrowserNotifications,
+      dismissReminder,
+      restoreReminder,
+      markNotified,
+    }),
+    [
+      settings,
+      ready,
+      setLeadDays,
+      setBrowserNotifications,
+      dismissReminder,
+      restoreReminder,
+      markNotified,
+    ],
+  );
+
+  return (
+    <ReminderContext.Provider value={value}>{children}</ReminderContext.Provider>
+  );
+}
+
+export function useReminders(): ReminderStore {
+  const ctx = useContext(ReminderContext);
+  if (!ctx) throw new Error("useReminders must be used inside ReminderProvider");
   return ctx;
 }
