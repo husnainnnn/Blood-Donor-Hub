@@ -8,7 +8,13 @@
 import { Suspense, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import Link from "next/link";
-import { useDonors } from "@/lib/store";
+import { useDonors, useReminders } from "@/lib/store";
+import {
+  donorReminder,
+  downloadCalendarReminder,
+  reminderHeadline,
+} from "@/lib/reminders";
+import { ReminderStatusPill } from "@/components/ReminderCard";
 import {
   MIN_DONATION_GAP_DAYS,
   daysSinceDonation,
@@ -36,6 +42,7 @@ function DonorProfileInner() {
   const searchParams = useSearchParams();
   const id = searchParams.get("id");
   const { donors, ready, recordDonation } = useDonors();
+  const { leadDays, dismissed, dismissReminder, restoreReminder } = useReminders();
   const donor = donors.find((d) => d.id === id) ?? null;
 
   const today = new Date().toISOString().slice(0, 10);
@@ -90,6 +97,8 @@ function DonorProfileInner() {
   const totalDonations = donationCount(donor);
   const badge = currentBadge(donor);
   const upcomingBadge = nextBadge(donor);
+  const reminder = donorReminder(donor, leadDays);
+  const reminderDismissed = dismissed.includes(reminder.key);
 
   function handleRecord() {
     setError("");
@@ -253,6 +262,86 @@ function DonorProfileInner() {
       </section>
 
 
+      {/* Eligible-again reminder */}
+      <section className="rounded-3xl border border-blood-200 bg-blood-50 p-6 shadow-sm sm:p-8">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h2 className="text-lg font-bold text-stone-900">Eligible-again reminder</h2>
+          <ReminderStatusPill status={reminder.status} />
+        </div>
+        <p className="mt-2 text-sm text-stone-600">
+          {reminderHeadline(reminder)}.
+          {reminder.status === "waiting" || reminder.status === "due-soon" ? (
+            <>
+              {" "}
+              {ownDonor ? "Your reminder" : "The reminder"} is set for{" "}
+              <strong className="text-blood-700">
+                {reminder.reminderDate ? formatDate(reminder.reminderDate) : "—"}
+              </strong>
+              {leadDays > 0
+                ? ` (${leadDays} days before the eligible date)`
+                : " (on the eligible date)"}
+              . Add it to your calendar and your phone will remind you even
+              with the hub closed.
+            </>
+          ) : reminder.status === "ready" ? (
+            <>
+              {" "}
+              {ownDonor
+                ? "Check the open requests or the next camp — someone may need your group today."
+                : "Patients searching for this group can find this donor now."}
+            </>
+          ) : (
+            <> After a first donation, the hub will count the {MIN_DONATION_GAP_DAYS} days and set the reminder automatically.</>
+          )}
+          {reminderDismissed && ownDonor && " This reminder is currently dismissed."}
+        </p>
+        <div className="mt-4 flex flex-wrap gap-2">
+          {(reminder.status === "waiting" || reminder.status === "due-soon") && (
+            <button
+              type="button"
+              onClick={() => downloadCalendarReminder(donor, leadDays)}
+              className="rounded-full bg-blood-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blood-700"
+            >
+              Add to calendar
+            </button>
+          )}
+          {reminder.status === "ready" && (
+            <Link
+              href="/requests"
+              className="rounded-full bg-blood-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blood-700"
+            >
+              See open requests
+            </Link>
+          )}
+          <Link
+            href="/reminders"
+            className="rounded-full border border-stone-300 bg-white px-4 py-2 text-sm font-semibold text-stone-700 hover:bg-stone-50"
+          >
+            Reminder settings
+          </Link>
+          {ownDonor &&
+            (reminderDismissed ? (
+              <button
+                type="button"
+                onClick={() => restoreReminder(reminder.key)}
+                className="rounded-full px-3 py-2 text-sm font-semibold text-blood-700 hover:bg-white"
+              >
+                Restore reminder
+              </button>
+            ) : (
+              reminder.status !== "waiting" && (
+                <button
+                  type="button"
+                  onClick={() => dismissReminder(reminder.key)}
+                  className="rounded-full px-3 py-2 text-sm font-semibold text-stone-500 hover:bg-white hover:text-stone-700"
+                >
+                  Dismiss
+                </button>
+              )
+            ))}
+        </div>
+      </section>
+
       {/* Badges */}
       <section className="rounded-3xl border border-stone-200 bg-white p-6 shadow-sm sm:p-8">
         <h2 className="text-lg font-bold text-stone-900">Donor badges</h2>
@@ -366,8 +455,8 @@ function DonorProfileInner() {
           </p>
           {recorded ? (
             <p className="mt-4 animate-fade-in rounded-xl bg-white px-4 py-3 text-sm font-medium text-blood-700 shadow-sm">
-              Donation recorded in your history — your next eligible date is
-              now{" "}
+              Donation recorded in your history, and your eligible-again
+              reminder is set — your next eligible date is now{" "}
               {nextEligibleDate(donationDate)
                 ? formatDate(nextEligibleDate(donationDate)!)
                 : "—"}
