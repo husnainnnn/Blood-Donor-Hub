@@ -105,7 +105,7 @@ export default function RegisterPage() {
           {saved.eligible
             ? "You are eligible to donate right now."
             : saved.nextDate
-              ? `You will be eligible to donate again on ${formatDate(saved.nextDate)} (3-month rule).`
+              ? `You will be eligible to donate again on ${formatDate(saved.nextDate)} (3-month rule). Your eligible-again reminder is set — add it to your calendar from the reminders page.`
               : "You are eligible to donate."}
         </p>
         <div className="mt-6 flex flex-wrap justify-center gap-3">
@@ -114,6 +114,12 @@ export default function RegisterPage() {
             className="rounded-full bg-blood-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-blood-700"
           >
             View your profile
+          </Link>
+          <Link
+            href="/reminders"
+            className="rounded-full border border-stone-300 bg-white px-5 py-2.5 text-sm font-semibold text-stone-700 hover:bg-stone-50"
+          >
+            Your reminders
           </Link>
           <Link
             href="/"
