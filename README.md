@@ -66,9 +66,12 @@ Live site: https://husnainnnn.github.io/Blood-Donor-Hub/
   links, keyboard focus rings, and richer page metadata.
 - **Demo mode** — all data lives in the browser (localStorage). Seven fictional
   demo donors are included so the hub never looks empty.
+- **Final polish** — custom 404 page with links back into the hub, blood-drop
+  favicon, skip-to-content link for keyboard users, and social-share
+  metadata (Open Graph / Twitter card) so shared links preview properly.
 
-Coming next (one feature a day, 15 Dec 2026): final polish and
-end-to-end verification.
+Built one feature a day, 6–15 December 2026, for the Blood Donation Society.
+Every page was verified live after each day's deploy.
 
 ## Run it locally
 
