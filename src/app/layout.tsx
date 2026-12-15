@@ -14,6 +14,7 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://husnainnnn.github.io/Blood-Donor-Hub/"),
   title: {
     default: "Blood Donor Hub",
     template: "%s · Blood Donor Hub",
@@ -27,6 +28,20 @@ export const metadata: Metadata = {
     "Blood Donation Society",
     "donor eligibility",
   ],
+  openGraph: {
+    title: "Blood Donor Hub",
+    description:
+      "Find blood donors by blood group, register as a donor, and post urgent blood requests. Built for students and the Blood Donation Society.",
+    url: "https://husnainnnn.github.io/Blood-Donor-Hub/",
+    siteName: "Blood Donor Hub",
+    type: "website",
+  },
+  twitter: {
+    card: "summary",
+    title: "Blood Donor Hub",
+    description:
+      "Find blood donors by blood group, register as a donor, and post urgent blood requests.",
+  },
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
