@@ -96,8 +96,14 @@ export default function Shell({ children }: { children: ReactNode }) {
         <RequestProvider>
           <CampProvider>
             <EligibilityNotifier />
+            <a
+              href="#main-content"
+              className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-full focus:bg-blood-600 focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-white"
+            >
+              Skip to content
+            </a>
             <Nav />
-            <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-6">{children}</main>
+            <main id="main-content" className="mx-auto w-full max-w-6xl flex-1 px-4 py-6">{children}</main>
             <footer className="border-t border-stone-200 py-5">
               <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-6 gap-y-3 px-4">
                 <p className="text-xs text-stone-400">
